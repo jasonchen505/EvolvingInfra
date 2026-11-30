@@ -23,7 +23,8 @@ default) that the study adds when the engine has none:
                                      the drafted chain's token at each position, given the ones before
 OUTPUTS.jsonl is the outputs.jsonl of the run that recorded the lattices: its committed tokens are
 the target's own (greedy: its argmax up to near-ties; under sampling: samples of its distribution).
-The target's tokens after a step are output_ids[pos:].
+The target's tokens after a step are output_ids[pos:]. When combining output files, records for
+the same request ID must agree on its committed tokens.
 
 For each step it builds the best-first tree: nodes in order of path score, the sum of edge scores
 from the root, where an edge scores log_softmax over its parent's children (of the pair row of the
@@ -157,7 +158,10 @@ def load_outputs(paths):
                 if line.strip():
                     r = json.loads(line)
                     if r.get("output_ids") and not r.get("aborted"):
-                        outputs[str(r["id"])] = r["output_ids"]
+                        rid = str(r["id"])
+                        if rid in outputs and outputs[rid] != r["output_ids"]:
+                            raise ValueError(f"conflicting output tokens for request {rid}")
+                        outputs[rid] = r["output_ids"]
     return outputs
 
 
