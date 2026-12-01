@@ -169,7 +169,7 @@ the run. You need a Modal account with H200 access, the model weights and a repl
 two Modal Volumes.
 
 ```bash
-m() { uv run --no-project --with modal==1.5.5 modal "$@"; }
+m() { uv run --no-project --with modal modal "$@"; }
 m run examples/modal/app.py::check_image_main
 m run --detach examples/modal/app.py::static     # 1 node, 1P1D, 1200 s replay
 m run --detach examples/modal/app.py::dynamic    # 2 nodes, 2P2D -> 1P3D -> 2P2D, 1800 s replay

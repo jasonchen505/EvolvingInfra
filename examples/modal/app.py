@@ -75,19 +75,19 @@ def cluster_run(cfg: dict) -> dict | None:
 
 
 @app.function(**NODE, timeout=3 * 3600)
-@modal.experimental.clustered(size=1, rdma=True)
+@modal.clustered(size=1, rdma=True)
 def run_static(cfg: dict):
     return cluster_run(cfg)
 
 
 @app.function(**NODE, timeout=3 * 3600)
-@modal.experimental.clustered(size=2, rdma=True)
+@modal.clustered(size=2, rdma=True)
 def run_dynamic(cfg: dict):
     return cluster_run(cfg)
 
 
 @app.function(**NODE, timeout=5 * 3600)
-@modal.experimental.clustered(size=8, rdma=True)
+@modal.clustered(size=8, rdma=True)
 def run_paper(cfg: dict):
     return cluster_run(cfg)
 
