@@ -243,6 +243,18 @@ class MegaMoeTunedForward:
             weights=None,
             backend=backend,
         )
+        # knobs="auto" tunes at the first compute(), which needs a caller output
+        # buffer; without one, warmup() asks a view-capable backend for a
+        # workspace view and the NVFP4 backend refuses compute(output=None).
+        tensors = replace(
+            tensors,
+            output=torch.empty(
+                tensors.num_tokens,
+                self.fleet_params.token_hidden_size,
+                dtype=torch.bfloat16,
+                device=tensors.hidden_states.device,
+            ),
+        )
         payload = None
         try:
             temporary.warmup(tensors)
