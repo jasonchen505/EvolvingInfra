@@ -11,8 +11,8 @@ Modal H200 nodes, with every component built from this checkout. Its settings ar
 | `paper` | 8 (64 GPUs) | the paper's H200 run: 12P4D, the planner learns for 1800 s from the first completed request and decides every 600 s; Claude Code at 384 agents from 32 Trie processes | 5400 s | 1800-5400 s |
 
 ```bash
-m() { uv run --no-project --with modal==1.5.5 modal "$@"; }
-uv run --no-project --with modal==1.5.5 python examples/modal/app.py --dry-run [--dynamic]  # offline: commands, configs, flag/env name checks
+m() { uv run --no-project --with modal modal "$@"; }
+uv run --no-project --with modal python examples/modal/app.py --dry-run [--dynamic]  # offline: commands, configs, flag/env name checks
 m run examples/modal/app.py::check_image_main            # CPU container: image contents, name checks
 m run --detach examples/modal/app.py::static
 m run --detach examples/modal/app.py::dynamic
