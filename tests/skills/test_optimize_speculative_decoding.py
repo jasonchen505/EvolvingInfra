@@ -262,6 +262,20 @@ def test_decode_steps_reports_the_mean_context_of_the_counted_steps(tmp_path):
     assert result["context_mean"] == pytest.approx((2000 + 3000 + 4000) / 3 / 2)
 
 
+def test_exact_replay_refuses_conflicting_committed_tokens_for_one_request(tmp_path):
+    replay = script("exact_replay")
+    first, second = tmp_path / "part1.jsonl", tmp_path / "part2.jsonl"
+    row = {"id": "r", "output_ids": [7, 9]}
+    first.write_text(json.dumps(row) + "\n")
+    second.write_text(first.read_text())
+    assert replay.load_outputs([first, second]) == {"r": [7, 9]}
+
+    second.write_text(json.dumps({"id": "r", "output_ids": [8, 9]}) + "\n")
+    for paths in ([first, second], [second, first]):
+        with pytest.raises(ValueError, match="conflicting output tokens for request r"):
+            replay.load_outputs(paths)
+
+
 def test_exact_replay_accepts_the_longest_path_of_the_best_first_tree():
     replay = script("exact_replay")
     step = {"id": "r", "pos": 0, "cands": [[10, 11], [20, 21], [30, 31]],
